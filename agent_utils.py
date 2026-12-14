@@ -34,12 +34,14 @@ def should_stop(step, max_steps, response):
     return step >= max_steps
 
 def is_repeated_call(previous, current):
-    """True if current calls the same tool with the same arguments
-    as previous. previous may be None."""
+    """True if current calls the same tool with the same arguments."""
     if previous is None:
         return False
-    return previous["name"] == current["name"]
 
+    return (
+        previous["name"] == current["name"]
+        and previous.get("arguments", {}) == current.get("arguments", {})
+    )
 
 def estimate_tokens(text):
     """Rough token count used for cost limits:

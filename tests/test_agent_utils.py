@@ -32,3 +32,17 @@ def test_should_stop_when_tool_calls_key_is_missing():
 def test_should_stop_at_max_steps():
     response = {"tool_calls": [{"name": "get_order", "arguments": {}}]}
     assert should_stop(5, 5, response) is True
+
+from agent_utils import is_repeated_call
+
+def test_same_tool_with_different_arguments_is_not_repeated():
+    previous = {"name": "get_order", "arguments": {"order_id": "KTS1001"}}
+    current = {"name": "get_order", "arguments": {"order_id": "KTS1002"}}
+
+    assert is_repeated_call(previous, current) is False
+
+def test_same_tool_with_same_arguments_is_repeated():
+    previous = {"name": "get_order", "arguments": {"order_id": "KTS1001"}}
+    current = {"name": "get_order", "arguments": {"order_id": "KTS1001"}}
+
+    assert is_repeated_call(previous, current) is True
