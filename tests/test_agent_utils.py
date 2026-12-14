@@ -55,3 +55,15 @@ def test_estimate_tokens_rounds_up():
 
 def test_estimate_tokens_empty_text():
     assert estimate_tokens("") == 0
+
+from agent_utils import redact_phone
+
+def test_redact_phone_hides_first_six_digits():
+    assert redact_phone("Call me at 9876543210") == "Call me at XXXXXX3210"
+
+def test_redact_phone_handles_multiple_numbers():
+    text = "9876543210 and 8765432109"
+    assert redact_phone(text) == "XXXXXX3210 and XXXXXX2109"
+
+def test_redact_phone_does_not_change_invalid_numbers():
+    assert redact_phone("1234567890") == "1234567890"
