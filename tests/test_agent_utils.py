@@ -46,3 +46,12 @@ def test_same_tool_with_same_arguments_is_repeated():
     current = {"name": "get_order", "arguments": {"order_id": "KTS1001"}}
 
     assert is_repeated_call(previous, current) is True
+
+from agent_utils import estimate_tokens
+
+def test_estimate_tokens_rounds_up():
+    assert estimate_tokens("abcde") == 2
+    assert estimate_tokens("123456789") == 3
+
+def test_estimate_tokens_empty_text():
+    assert estimate_tokens("") == 0
