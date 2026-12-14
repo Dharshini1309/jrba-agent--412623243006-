@@ -1,4 +1,16 @@
-from agent_utils import parse_tool_call
+
+import pytest
+import json
+
+from agent_utils import (
+    parse_tool_call,
+    trim_history,
+    should_stop,
+    is_repeated_call,
+    estimate_tokens,
+    redact_phone
+)
+
 
 def test_parse_nested_tool_call():
     text = 'Action: {"name": "get_order", "arguments": {"order_id": "KTS1004"}}'
@@ -6,7 +18,6 @@ def test_parse_nested_tool_call():
 
     assert result == ("get_order", {"order_id": "KTS1004"})
 
-from agent_utils import trim_history
 
 def test_trim_history_preserves_system_message():
     messages = [
@@ -23,17 +34,16 @@ def test_trim_history_preserves_system_message():
     assert result[0]["role"] == "system"
     assert result[-1]["content"] == "Answer 2"
 
-from agent_utils import should_stop
 
 def test_should_stop_when_tool_calls_key_is_missing():
     response = {"content": "Final answer"}
     assert should_stop(1, 5, response) is True
 
+
 def test_should_stop_at_max_steps():
     response = {"tool_calls": [{"name": "get_order", "arguments": {}}]}
     assert should_stop(5, 5, response) is True
 
-from agent_utils import is_repeated_call
 
 def test_same_tool_with_different_arguments_is_not_repeated():
     previous = {"name": "get_order", "arguments": {"order_id": "KTS1001"}}
@@ -41,29 +51,36 @@ def test_same_tool_with_different_arguments_is_not_repeated():
 
     assert is_repeated_call(previous, current) is False
 
+
 def test_same_tool_with_same_arguments_is_repeated():
     previous = {"name": "get_order", "arguments": {"order_id": "KTS1001"}}
     current = {"name": "get_order", "arguments": {"order_id": "KTS1001"}}
 
     assert is_repeated_call(previous, current) is True
 
-from agent_utils import estimate_tokens
 
 def test_estimate_tokens_rounds_up():
     assert estimate_tokens("abcde") == 2
     assert estimate_tokens("123456789") == 3
 
+
 def test_estimate_tokens_empty_text():
     assert estimate_tokens("") == 0
 
-from agent_utils import redact_phone
 
 def test_redact_phone_hides_first_six_digits():
     assert redact_phone("Call me at 9876543210") == "Call me at XXXXXX3210"
+
 
 def test_redact_phone_handles_multiple_numbers():
     text = "9876543210 and 8765432109"
     assert redact_phone(text) == "XXXXXX3210 and XXXXXX2109"
 
+
 def test_redact_phone_does_not_change_invalid_numbers():
     assert redact_phone("1234567890") == "1234567890"
+
+
+def test_invalid_json_raises_error():
+    with pytest.raises(json.JSONDecodeError):
+        json.loads("{invalid json}")
