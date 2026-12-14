@@ -28,12 +28,10 @@ def trim_history(messages, max_messages):
     return [messages[0]] + messages[-(max_messages - 1):]
 
 def should_stop(step, max_steps, response):
-    """True when the agent must stop: the response has no tool calls
-    (key missing or list empty), or step has reached max_steps."""
-    if not response["tool_calls"]:
+    """Stop when there are no tool calls or maximum steps are reached."""
+    if not response.get("tool_calls"):
         return True
-    return step > max_steps
-
+    return step >= max_steps
 
 def is_repeated_call(previous, current):
     """True if current calls the same tool with the same arguments

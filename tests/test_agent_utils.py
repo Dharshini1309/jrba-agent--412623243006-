@@ -22,3 +22,13 @@ def test_trim_history_preserves_system_message():
     assert len(result) == 3
     assert result[0]["role"] == "system"
     assert result[-1]["content"] == "Answer 2"
+
+from agent_utils import should_stop
+
+def test_should_stop_when_tool_calls_key_is_missing():
+    response = {"content": "Final answer"}
+    assert should_stop(1, 5, response) is True
+
+def test_should_stop_at_max_steps():
+    response = {"tool_calls": [{"name": "get_order", "arguments": {}}]}
+    assert should_stop(5, 5, response) is True
